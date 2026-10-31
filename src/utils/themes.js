@@ -1,9 +1,9 @@
 export const COLOR_PALETTES = [
-  { id: 'ink', name: 'Giấy & mực' },
-  { id: 'sage', name: 'Sage' },
+  { id: 'sage', name: 'Mint' },
+  { id: 'ink', name: 'Xanh trời' },
+  { id: 'lavender', name: 'Lilac' },
+  { id: 'rose', name: 'Hồng đào' },
   { id: 'latte', name: 'Latte' },
-  { id: 'lavender', name: 'Oải hương' },
-  { id: 'rose', name: 'Hồng đất' },
   { id: 'graphite', name: 'Than chì' },
 ];
 

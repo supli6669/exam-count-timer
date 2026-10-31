@@ -1,31 +1,37 @@
 /* Each palette has a soft light and dark variant; status colors stay consistent. */
 :root, .palette-choice[data-palette="ink"] {
-  --ink-hue: 207; --ink-saturation: 27%;
-  --paper-hue: 40; --paper-saturation: 30%;
-  --night-hue: 210; --night-saturation: 9%;
+  --ink-hue: 211; --ink-saturation: 72%;
+  --ink-lightness: 37%; --surface-saturation: 24%;
+  --paper-hue: 210; --paper-saturation: 30%;
+  --night-hue: 222; --night-saturation: 16%;
 }
 :root[data-palette="sage"], body[data-palette="sage"], .palette-choice[data-palette="sage"] {
-  --ink-hue: 153; --ink-saturation: 24%;
-  --paper-hue: 90; --paper-saturation: 12%;
-  --night-hue: 150; --night-saturation: 5%;
+  --ink-hue: 166; --ink-saturation: 65%;
+  --ink-lightness: 29%; --surface-saturation: 24%;
+  --paper-hue: 160; --paper-saturation: 22%;
+  --night-hue: 220; --night-saturation: 12%;
 }
 :root[data-palette="latte"], body[data-palette="latte"], .palette-choice[data-palette="latte"] {
   --ink-hue: 28; --ink-saturation: 29%;
+  --ink-lightness: 37%; --surface-saturation: 16%;
   --paper-hue: 35; --paper-saturation: 28%;
   --night-hue: 30; --night-saturation: 7%;
 }
 :root[data-palette="lavender"], body[data-palette="lavender"], .palette-choice[data-palette="lavender"] {
-  --ink-hue: 260; --ink-saturation: 24%;
-  --paper-hue: 260; --paper-saturation: 12%;
-  --night-hue: 260; --night-saturation: 7%;
+  --ink-hue: 260; --ink-saturation: 60%;
+  --ink-lightness: 44%; --surface-saturation: 26%;
+  --paper-hue: 260; --paper-saturation: 26%;
+  --night-hue: 240; --night-saturation: 14%;
 }
 :root[data-palette="rose"], body[data-palette="rose"], .palette-choice[data-palette="rose"] {
-  --ink-hue: 345; --ink-saturation: 27%;
-  --paper-hue: 345; --paper-saturation: 14%;
-  --night-hue: 345; --night-saturation: 6%;
+  --ink-hue: 350; --ink-saturation: 58%;
+  --ink-lightness: 39%; --surface-saturation: 24%;
+  --paper-hue: 350; --paper-saturation: 28%;
+  --night-hue: 250; --night-saturation: 10%;
 }
 :root[data-palette="graphite"], body[data-palette="graphite"], .palette-choice[data-palette="graphite"] {
   --ink-hue: 215; --ink-saturation: 6%;
+  --ink-lightness: 37%; --surface-saturation: 16%;
   --paper-hue: 40; --paper-saturation: 8%;
   --night-hue: 220; --night-saturation: 3%;
 }
@@ -34,14 +40,14 @@
   --bg-primary: hsl(var(--paper-hue) var(--paper-saturation) 91%);
   --bg-secondary: hsl(var(--paper-hue) var(--paper-saturation) 87%);
   --bg-glass: hsl(var(--paper-hue) var(--paper-saturation) 95%);
-  --bg-glass-hover: hsl(var(--ink-hue) 16% 86%);
+  --bg-glass-hover: hsl(var(--ink-hue) var(--surface-saturation) 86%);
   --border-glass: hsl(var(--paper-hue) 12% 74%);
   --border-glass-focus: hsl(var(--ink-hue) var(--ink-saturation) 42%);
   --text-primary: hsl(var(--ink-hue) 12% 22%);
   --text-secondary: hsl(var(--ink-hue) 7% 33%);
   --text-muted: hsl(var(--ink-hue) 5% 37%);
-  --color-primary: hsl(var(--ink-hue) var(--ink-saturation) 37%);
-  --color-primary-glow: hsl(var(--ink-hue) var(--ink-saturation) 37% / .10);
+  --color-primary: hsl(var(--ink-hue) var(--ink-saturation) var(--ink-lightness));
+  --color-primary-glow: hsl(var(--ink-hue) var(--ink-saturation) var(--ink-lightness) / .10);
   --on-accent: hsl(42 50% 98%);
   --color-urgent: hsl(7 48% 39%);
   --color-warning: hsl(35 65% 30%);
@@ -52,7 +58,7 @@
   --category-midterm: hsl(205 30% 36%);
   --category-final: hsl(350 28% 41%);
   --category-assignment: hsl(35 65% 30%);
-  --hero-surface: hsl(var(--ink-hue) 16% 87%);
+  --hero-surface: hsl(var(--ink-hue) var(--surface-saturation) 87%);
   --overlay-scrim: hsl(210 14% 15% / .40);
   --shadow-lg: 0 8px 28px hsl(38 15% 25% / .07);
   --shadow-neon: none;
@@ -132,7 +138,7 @@ body[data-theme] .utility-menu-panel { width: 320px; min-width: 0; max-width: ca
 .palette-choice[aria-pressed="true"] { outline: 2px solid var(--color-primary); outline-offset: -2px; background: var(--color-primary-glow); }
 .palette-swatches { display: flex; overflow: hidden; width: 100%; height: 18px; border-radius: 4px; border: 1px solid var(--border-glass); }
 .palette-swatches i { flex: 1; background: hsl(var(--paper-hue) var(--paper-saturation) 87%); }
-.palette-swatches i:nth-child(2) { background: hsl(var(--ink-hue) var(--ink-saturation) 42%); }
+.palette-swatches i:nth-child(2) { background: hsl(var(--ink-hue) var(--ink-saturation) var(--ink-lightness)); }
 .palette-swatches i:nth-child(3) { background: hsl(var(--night-hue) var(--night-saturation) 21%); }
 body[data-theme] .focus-hero { grid-template-columns: 1fr minmax(280px, .85fr); gap: 32px; padding: 8px 0; }
 body[data-theme] .focus-hero h2 { font-size: clamp(26px, 3.2vw, 38px); line-height: 1.2; letter-spacing: -.04em; color: var(--text-primary); margin: 14px 0 12px; }

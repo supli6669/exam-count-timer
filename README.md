@@ -27,7 +27,7 @@ Sổ tay nhận các ghi chú cũ từ “Bãi đỗ suy nghĩ” một lần v�
 
 Giao diện sáng/tối dùng chung bố cục, có lựa chọn theo thiết bị trong Công cụ. Nền phiên học được chọn riêng, không đổi màu toàn bộ ứng dụng. Các chủ đề cũ tiếp tục mở ở chế độ tối; lựa chọn hình nền Pomodoro đã lưu được giữ lại.
 
-Công cụ → Bảng màu có sáu lựa chọn: Giấy & mực, Sage, Latte, Oải hương, Hồng đất và Than chì. Mỗi bảng màu dùng được với độ sáng Sáng dịu, Tối dịu hoặc Theo thiết bị. Bảng màu được lưu trên thiết bị và đi cùng bản sao lưu JSON.
+Công cụ → Bảng màu có sáu lựa chọn: Mint, Xanh trời, Lilac, Hồng đào, Latte và Than chì. Mỗi bảng màu dùng được với độ sáng Sáng dịu, Tối dịu hoặc Theo thiết bị. Bảng màu được lưu trên thiết bị và đi cùng bản sao lưu JSON; các mã lựa chọn cũ tiếp tục được nhận diện khi cập nhật.
 
 Đồng hồ mở trực tiếp từ thanh đầu trang. Thời gian, chuông báo và không gian/âm thanh nằm trong các mục riêng; chọn môn hoặc công việc là tùy chọn. Sổ tay mở cạnh đồng hồ trên máy tính, mở rộng trên điện thoại và dùng cùng dữ liệu với tab Sổ tay. Đổi tab giữ bản nháp công việc; đóng/mở Sổ tay giữ ghi chú đang chọn. Đồng hồ tiếp tục chạy khi mở ghi chú hoặc quay về trang chính trong cùng lần mở ứng dụng.
 
