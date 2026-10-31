@@ -20,6 +20,7 @@ import { rolloverTasks, rolloverExams, subscribeToLocalDay } from './utils/daily
 import { getLocalDateKey } from './utils/date';
 import { calculateTimeLeft, filterActiveExams } from './utils/examTime';
 import { useCurrentTime } from './utils/clock';
+import { COLOR_PALETTES, isColorPalette } from './utils/themes';
 
 const CalendarView = lazy(() => import('./components/CalendarView'));
 
@@ -37,8 +38,8 @@ const ComponentLoader = () => (
     <div style={{
       width: '36px',
       height: '36px',
-      border: '3px solid rgba(255, 255, 255, 0.1)',
-      borderTop: '3px solid #8b5cf6',
+      border: '3px solid var(--border-glass)',
+      borderTop: '3px solid var(--color-primary)',
       borderRadius: '50%',
       animation: 'spin 0.8s linear infinite'
     }} />
@@ -255,6 +256,17 @@ function App() {
     const saved = persistentStorage.getItem('app_global_theme');
     return ['light', 'dark', 'system'].includes(saved) ? saved : 'light';
   });
+
+  const [activePalette, setActivePalette] = useState(() => {
+    const saved = persistentStorage.getItem('app_color_palette');
+    return isColorPalette(saved) ? saved : 'ink';
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.palette = activePalette;
+    document.body.dataset.palette = activePalette;
+    persistentStorage.setItem('app_color_palette', activePalette);
+  }, [activePalette]);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -563,7 +575,7 @@ function App() {
               <summary aria-label="Mở công cụ phụ"><Icon name="menu" /> <span>Công cụ</span></summary>
               <div className="utility-menu-panel">
                 <label className="utility-theme-field">
-                  <span>Giao diện</span>
+                  <span>Độ sáng</span>
                   <select
                     value={activeTheme}
                     onChange={(e) => setActiveTheme(e.target.value)}
@@ -572,10 +584,28 @@ function App() {
                     aria-label="Chọn chủ đề giao diện"
                   >
                     <option value="system">Theo thiết bị</option>
-                    <option value="light">Sáng · Giấy ấm</option>
-                    <option value="dark">Tối · Trầm ấm</option>
+                    <option value="light">Sáng dịu</option>
+                    <option value="dark">Tối dịu</option>
                   </select>
                 </label>
+                <fieldset className="palette-picker">
+                  <legend>Bảng màu</legend>
+                  <div className="palette-grid">
+                    {COLOR_PALETTES.map(palette => (
+                      <button
+                        key={palette.id}
+                        type="button"
+                        className="palette-choice"
+                        data-palette={palette.id}
+                        aria-pressed={activePalette === palette.id}
+                        onClick={() => setActivePalette(palette.id)}
+                      >
+                        <span className="palette-swatches" aria-hidden="true"><i /><i /><i /></span>
+                        <span>{palette.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
                 <button
                   className="utility-action utility-export"
                   onClick={() => downloadICalFile(exams, 'lich-thi-exam-countdown.ics')}
@@ -817,7 +847,7 @@ function App() {
                   color: 'var(--text-secondary)',
                   fontWeight: 600,
                   cursor: 'pointer',
-                  background: 'rgba(255, 255, 255, 0.05)',
+                  background: 'var(--bg-secondary)',
                   padding: '0.35rem 0.65rem',
                   borderRadius: '8px',
                   border: '1px solid var(--border-glass)',
@@ -829,7 +859,7 @@ function App() {
                   type="checkbox"
                   checked={autoDeletePassed}
                   onChange={(e) => setAutoDeletePassed(e.target.checked)}
-                  style={{ accentColor: '#8b5cf6', cursor: 'pointer', width: '15px', height: '15px' }}
+                  style={{ accentColor: 'var(--color-primary)', cursor: 'pointer', width: '15px', height: '15px' }}
                 />
                 <span>⚡ Dọn môn hết giờ không có task</span>
               </label>
@@ -839,9 +869,9 @@ function App() {
                   type="button"
                   onClick={handleClearPassedExams}
                   style={{
-                    background: 'rgba(239, 68, 68, 0.15)',
-                    border: '1px solid rgba(239, 68, 68, 0.3)',
-                    color: '#f87171',
+                    background: 'var(--color-urgent-bg)',
+                    border: '1px solid var(--color-urgent)',
+                    color: 'var(--color-urgent)',
                     borderRadius: '8px',
                     padding: '0.35rem 0.65rem',
                     fontSize: '0.82rem',
@@ -855,16 +885,16 @@ function App() {
               )}
 
               {/* Sub-view Toggle */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', borderLeft: '1px solid rgba(255,255,255,0.1)', paddingLeft: '0.75rem', marginLeft: '0.25rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', borderLeft: '1px solid var(--border-glass)', paddingLeft: '0.75rem', marginLeft: '0.25rem' }}>
                 <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Xem:</span>
-                <div style={{ display: 'flex', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', padding: '2px', border: '1px solid var(--border-glass)' }}>
+                <div style={{ display: 'flex', background: 'var(--bg-secondary)', borderRadius: '8px', padding: '2px', border: '1px solid var(--border-glass)' }}>
                   <button
                     type="button"
                     onClick={() => setExamsView('card')}
                     style={{
-                      background: examsView === 'card' ? 'linear-gradient(135deg, #3b82f6, #8b5cf6)' : 'transparent',
+                      background: examsView === 'card' ? 'var(--color-primary)' : 'transparent',
                       border: 'none',
-                      color: 'var(--text-primary)',
+                      color: examsView === 'card' ? 'var(--on-accent)' : 'var(--text-secondary)',
                       padding: '0.3rem 0.6rem',
                       borderRadius: '6px',
                       fontSize: '0.8rem',
@@ -882,9 +912,9 @@ function App() {
                     type="button"
                     onClick={() => setExamsView('calendar')}
                     style={{
-                      background: examsView === 'calendar' ? 'linear-gradient(135deg, #3b82f6, #8b5cf6)' : 'transparent',
+                      background: examsView === 'calendar' ? 'var(--color-primary)' : 'transparent',
                       border: 'none',
-                      color: 'var(--text-primary)',
+                      color: examsView === 'calendar' ? 'var(--on-accent)' : 'var(--text-secondary)',
                       padding: '0.3rem 0.6rem',
                       borderRadius: '6px',
                       fontSize: '0.8rem',

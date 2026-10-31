@@ -12,7 +12,7 @@ const ExamCountdown = memo(function ExamCountdown({ datetime }) {
 
   if (isFarFuture) {
     return (
-      <div style={{ margin: '1.25rem 0', padding: '1rem', textAlign: 'center', color: 'var(--text-secondary)', background: 'rgba(255,255,255,.03)', borderRadius: '14px' }}>
+      <div style={{ margin: '1.25rem 0', padding: '1rem', textAlign: 'center', color: 'var(--text-secondary)', background: 'var(--bg-secondary)', borderRadius: '14px' }}>
         Còn hơn một năm mới đến kỳ thi — hãy thêm đề cương và task để bắt đầu chuẩn bị dần.
       </div>
     );
@@ -121,8 +121,8 @@ function ExamCard({ exam, onEdit, onDelete, onOpenTasks }) {
           <span>Tiến độ hoàn thành</span>
           <span>{completedTasksCount}/{totalTasksCount} việc ({progressPercent}%)</span>
         </div>
-        <div className="tasks-progress-track" style={{ height: '6px', width: '100%', backgroundColor: 'rgba(255, 255, 255, 0.08)', borderRadius: '3px', overflow: 'hidden' }}>
-          <div className="tasks-progress-fill" style={{ width: `${progressPercent}%`, height: '100%', background: 'linear-gradient(90deg, #6366f1, #10b981)', borderRadius: '3px', transition: 'width 0.3s ease' }}></div>
+        <div className="tasks-progress-track" style={{ height: '6px', width: '100%', backgroundColor: 'var(--border-glass)', borderRadius: '3px', overflow: 'hidden' }}>
+          <div className="tasks-progress-fill" style={{ width: `${progressPercent}%`, height: '100%', background: 'var(--color-primary)', borderRadius: '3px', transition: 'width 0.3s ease' }}></div>
         </div>
       </div>
 

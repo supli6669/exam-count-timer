@@ -6,6 +6,7 @@ export const BACKUP_KEYS = [
   'tasks_consolidated_v1',
   'notes_consolidated_v1',
   'app_global_theme',
+  'app_color_palette',
   'notifications_enabled',
   'pomodoro_work',
   'pomodoro_short_break',
