@@ -21,6 +21,11 @@ const numberFormat = new Intl.NumberFormat('vi-VN', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+const percentFormat = new Intl.NumberFormat('vi-VN', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  signDisplay: 'exceptZero',
+});
 
 function formatUsd(value) {
   return `${numberFormat.format(value)} USD`;
@@ -62,6 +67,11 @@ export default function TradingBalanceTracker() {
     return toUsdTotal({ usd: parsed[0], usc1: parsed[1], usc2: parsed[2] });
   }, [balances]);
   const difference = currentTotal !== null && previousTotal !== null ? currentTotal - previousTotal : null;
+  const percentDifference = difference === null || previousTotal === null
+    ? null
+    : previousTotal === 0
+      ? (currentTotal === 0 ? 0 : null)
+      : (difference / previousTotal) * 100;
   const comparisonClass = difference > 0 ? 'is-positive' : difference < 0 ? 'is-negative' : 'is-neutral';
 
   const handleDateChange = event => {
@@ -136,6 +146,11 @@ export default function TradingBalanceTracker() {
           ) : (
             <strong>{difference > 0 ? '+' : ''}{formatUsd(difference)}</strong>
           )}
+          {difference !== null && <small className="trading-percent-difference">
+            {percentDifference === null
+              ? 'Không tính được % vì tổng hôm qua bằng 0.'
+              : `${percentFormat.format(percentDifference)}% so với hôm qua`}
+          </small>}
           {previousTotal !== null && <small>Tổng hôm qua ({formatDate(previousDate)}): {formatUsd(previousTotal)}</small>}
         </div>
       </div>
