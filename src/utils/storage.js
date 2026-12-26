@@ -2,6 +2,7 @@ import { persistentStorage } from './persistence.js';
 import { BACKUP_KEYS } from './backup.js';
 import { isSafeBackground, parseSpotifyUrl } from './urls.js';
 import { isColorPalette } from './themes.js';
+import { isTradingBalanceRecord } from './trading.js';
 
 /**
  * Utility functions for local storage data validation and maintenance
@@ -33,6 +34,7 @@ export function validateBackupJSON(data) {
       Number.isInteger(card.box) && card.box >= 1 && card.box <= 5 && (!card.nextReviewDate || date(card.nextReviewDate))),
     pomodoro_study_logs: value => array(value, log => record(log) && Number.isFinite(log.timestamp) &&
       Number.isFinite(log.seconds) && log.seconds >= 0),
+    trading_daily_balances_v1: value => array(value, isTradingBalanceRecord),
     app_global_theme: value => ['light', 'dark', 'system'].includes(value),
     app_color_palette: isColorPalette,
     pomodoro_custom_bg: value => value === null || value === '' || isSafeBackground(value),

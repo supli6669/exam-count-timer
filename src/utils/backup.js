@@ -35,6 +35,7 @@ export const BACKUP_KEYS = [
   'pomodoro_custom_theme_data',
   'app_leitner_flashcards',
   'mock_exam_results',
+  'trading_daily_balances_v1',
   'app_study_streak_data',
   'exam_countdown_notes',
   'pomodoro_onboarding_completed',

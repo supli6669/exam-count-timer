@@ -15,6 +15,7 @@ import FlashcardsModal from './components/FlashcardsModal';
 import Notes from './components/Notes';
 import TaskList from './components/TaskList';
 import FocusStatsTab from './components/FocusStatsTab';
+import TradingBalanceTracker from './components/TradingBalanceTracker';
 import { consolidateTasks } from './utils/tasks';
 import { rolloverTasks, rolloverExams, subscribeToLocalDay } from './utils/dailyPlan';
 import { getLocalDateKey } from './utils/date';
@@ -149,7 +150,7 @@ function App() {
   const [notificationsEnabled, setNotificationsEnabled] = useState(() => {
     return persistentStorage.getItem('notifications_enabled') === 'true';
   });
-  const [viewMode, setViewMode] = useState('exams'); // exams, tasks, notes, or analytics
+  const [viewMode, setViewMode] = useState('exams'); // exams, tasks, notes, analytics, or trading
   const [examsView, setExamsView] = useState('card'); // 'card' or 'calendar'
   const [isPomodoroOpen, setIsPomodoroOpen] = useState(false);
   const [focusNotesOpen, setFocusNotesOpen] = useState(false);
@@ -667,6 +668,15 @@ function App() {
               Thống kê
             </button>
             <button
+              className={`view-tab-btn ${viewMode === 'trading' ? 'active' : ''}`}
+              aria-current={viewMode === 'trading' ? 'page' : undefined}
+              onClick={() => changeView('trading')}
+              title="Tổng tiền trading và chênh lệch theo ngày"
+            >
+              <Icon name="wallet" />
+              Trading
+            </button>
+            <button
               className={`view-tab-btn ${viewMode === 'notes' ? 'active' : ''}`}
               aria-current={viewMode === 'notes' ? 'page' : undefined}
               onClick={() => changeView('notes')}
@@ -986,6 +996,7 @@ function App() {
 
       <div hidden={viewMode !== 'tasks'}><TaskList exams={exams} generalTasks={generalTasks} subject={taskSubject} onSubjectChange={setTaskSubject} onAddTask={handleAddTask} onToggleTask={handleToggleTask} onDeleteTask={handleDeleteTask} onPlanTask={handlePlanTask} onStart={handleOpenPomodoro} /></div>
       {viewMode === 'analytics' && <FocusStatsTab exams={exams} generalTasks={generalTasks} />}
+      <div hidden={viewMode !== 'trading'}><TradingBalanceTracker /></div>
       </div>
       <div className={isPomodoroOpen ? 'focus-note-dock' : 'notes-page'} hidden={isPomodoroOpen ? !focusNotesOpen : viewMode !== 'notes'}>
         {isPomodoroOpen && <div className="focus-note-heading"><span>Sổ tay phiên học</span><button className="btn btn-secondary" onClick={() => setFocusNotesOpen(false)}>Đóng sổ tay</button></div>}
