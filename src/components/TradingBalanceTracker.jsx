@@ -50,6 +50,110 @@ function getBalancesForDate(records, date) {
   return record ? { usd: String(record.usd), usc1: String(record.usc1), usc2: String(record.usc2) } : emptyBalances;
 }
 
+function shiftDateKey(dateKey, days) {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + days));
+  return date.toISOString().slice(0, 10);
+}
+
+function formatChartValue(value) {
+  const maximumFractionDigits = value < 10 ? 2 : value < 100 ? 1 : 0;
+  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits }).format(value);
+}
+
+function TradingBalanceChart({ records }) {
+  const [range, setRange] = useState('30');
+  const today = getLocalDateKey();
+  const chartRecords = useMemo(() => {
+    const saved = records.filter(record => record.date <= today).sort((a, b) => a.date.localeCompare(b.date));
+    if (range === 'all') return saved;
+    const firstDate = shiftDateKey(today, 1 - Number(range));
+    return saved.filter(record => record.date >= firstDate);
+  }, [records, range, today]);
+
+  const width = 720;
+  const height = 280;
+  const padding = { top: 18, right: 20, bottom: 40, left: 68 };
+  const plotWidth = width - padding.left - padding.right;
+  const plotHeight = height - padding.top - padding.bottom;
+  const plotBottom = padding.top + plotHeight;
+  const points = chartRecords.map(record => ({
+    ...record,
+    time: Date.parse(`${record.date}T00:00:00Z`),
+    total: toUsdTotal(record),
+  }));
+  const firstTime = points[0]?.time ?? 0;
+  const lastTime = points.at(-1)?.time ?? 0;
+  const maxTotal = Math.max(1, ...points.map(point => point.total)) * 1.1;
+  const coordinates = points.map(point => ({
+    ...point,
+    x: firstTime === lastTime
+      ? padding.left + plotWidth / 2
+      : padding.left + ((point.time - firstTime) / (lastTime - firstTime)) * plotWidth,
+    y: plotBottom - (point.total / maxTotal) * plotHeight,
+  }));
+  const line = coordinates.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ');
+  const labelIndexes = [...new Set([0, Math.floor((coordinates.length - 1) / 2), coordinates.length - 1])];
+  const highlightCount = Math.min(24, coordinates.length);
+  const highlightIndexes = new Set(Array.from({ length: highlightCount }, (_, index) => (
+    highlightCount === 1 ? 0 : Math.round(index * (coordinates.length - 1) / (highlightCount - 1))
+  )));
+  const latest = points.at(-1);
+
+  return <section className="trading-chart" aria-labelledby="trading-chart-title">
+    <div className="trading-chart-header">
+      <div>
+        <h3 id="trading-chart-title">Biểu đồ tổng vốn</h3>
+        <p className="trading-chart-caption">Tổng quy đổi sang USD theo số dư đã lưu từng ngày.</p>
+      </div>
+      <div className="trading-chart-controls" role="group" aria-label="Khoảng thời gian biểu đồ">
+        {[['7', '7 ngày'], ['30', '30 ngày'], ['all', 'Tất cả']].map(([value, label]) => (
+          <button
+            className={`btn ${range === value ? 'btn-primary' : 'btn-secondary'}`}
+            type="button"
+            key={value}
+            aria-pressed={range === value}
+            onClick={() => setRange(value)}
+          >{label}</button>
+        ))}
+      </div>
+    </div>
+
+    {coordinates.length ? <>
+      <svg
+        className="trading-chart-svg"
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={`Biểu đồ tổng vốn, ${coordinates.length} ngày đã lưu, từ ${formatDate(points[0].date)} đến ${formatDate(latest.date)}.`}
+      >
+        <title>Biểu đồ tổng vốn quy đổi sang USD</title>
+        {[0, 0.25, 0.5, 0.75, 1].map(step => {
+          const y = plotBottom - step * plotHeight;
+          return <g key={step}>
+            <line className="trading-chart-grid" x1={padding.left} x2={width - padding.right} y1={y} y2={y} />
+            <text className="trading-chart-axis-label" x={padding.left - 9} y={y + 4} textAnchor="end">
+              {formatChartValue(maxTotal * step)}
+            </text>
+          </g>;
+        })}
+        {line && <path className="trading-chart-line" d={line} />}
+        {coordinates.filter((_, index) => highlightIndexes.has(index)).map(point => (
+          <circle className="trading-chart-point" key={point.date} cx={point.x} cy={point.y} r="4">
+            <title>{formatDate(point.date)}: {formatUsd(point.total)}</title>
+          </circle>
+        ))}
+        {labelIndexes.map(index => {
+          const point = coordinates[index];
+          return <text className="trading-chart-axis-label" key={point.date} x={point.x} y={height - 12} textAnchor="middle">
+            {point.date.slice(8, 10)}/{point.date.slice(5, 7)}
+          </text>;
+        })}
+      </svg>
+      <p className="trading-chart-latest">Số liệu gần nhất: <strong>{formatDate(latest.date)} · {formatUsd(latest.total)}</strong></p>
+    </> : <p className="simple-empty">Lưu số dư theo ngày để biểu đồ hiện xu hướng tổng vốn.</p>}
+  </section>;
+}
+
 export default function TradingBalanceTracker() {
   const [records, setRecords] = useState(() => normalizeTradingRecords(safeJsonParse(TRADING_BALANCES_KEY, [])));
   const [date, setDate] = useState(getLocalDateKey);
@@ -161,6 +265,8 @@ export default function TradingBalanceTracker() {
         {savedMessage && <span className="trading-saved" role="status">{savedMessage}</span>}
       </div>
     </form>
+
+    <TradingBalanceChart records={records} />
 
     <div className="trading-history">
       <h3>Lịch sử đã lưu</h3>
