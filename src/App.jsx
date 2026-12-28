@@ -395,14 +395,16 @@ function App() {
   }, []);
 
   // Handle saving new/edited exam (Fixed bug where editingExam with empty id was treated as editing)
-  const handleSaveExam = useCallback((savedExam) => {
+  const handleSaveExam = useCallback((savedExam, keepOpen = false) => {
     if (editingExam && editingExam.id) {
       setExams(prev => prev.map(e => e.id === savedExam.id ? savedExam : e));
     } else {
       setExams(prev => [...prev, savedExam]);
     }
-    setIsModalOpen(false);
-    setEditingExam(null);
+    if (!keepOpen) {
+      setIsModalOpen(false);
+      setEditingExam(null);
+    }
   }, [editingExam]);
 
   // Handle delete

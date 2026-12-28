@@ -1,10 +1,11 @@
 import { useModalFocus } from '../utils/useModalFocus';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import DatePicker from './DatePicker';
 import { CATEGORIES } from '../constants';
 
 function ExamForm({ exam, onSave, onClose }) {
   const modalRef = useModalFocus(true);
+  const subjectInputRef = useRef(null);
   const getInitialDateTime = () => {
     if (exam && exam.datetime) {
       const date = new Date(exam.datetime);
@@ -21,6 +22,7 @@ function ExamForm({ exam, onSave, onClose }) {
   const [datetime, setDatetime] = useState(getInitialDateTime);
   const [category, setCategory] = useState(exam ? (exam.category || 'other') : 'other');
   const [error, setError] = useState('');
+  const [saveMessage, setSaveMessage] = useState('');
   const [prevExam, setPrevExam] = useState(exam);
 
   if (exam !== prevExam) {
@@ -46,10 +48,12 @@ function ExamForm({ exam, onSave, onClose }) {
       setCategory('other');
     }
     setError('');
+    setSaveMessage('');
   }
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const keepAdding = !exam?.id && e.nativeEvent.submitter?.value === 'keep-adding';
 
     if (!subject.trim()) {
       setError('Vui lòng nhập tên môn thi!');
@@ -80,7 +84,14 @@ function ExamForm({ exam, onSave, onClose }) {
       subject: subject.trim(),
       datetime: selectedDate.toISOString(),
       category: category,
-    });
+    }, keepAdding);
+
+    if (keepAdding) {
+      setSubject('');
+      setError('');
+      setSaveMessage(`Đã thêm “${subject.trim()}”. Nhập môn tiếp theo; ngày giờ đang được giữ lại.`);
+      requestAnimationFrame(() => subjectInputRef.current?.focus());
+    }
   };
 
   return (
@@ -112,16 +123,18 @@ function ExamForm({ exam, onSave, onClose }) {
               {error}
             </div>
           )}
+          {saveMessage && <div role="status" style={{ color: '#55bf84', fontSize: '0.85rem' }}>{saveMessage}</div>}
 
           <div className="form-group">
             <label className="form-label" htmlFor="subject-input">Tên môn thi</label>
             <input
+              ref={subjectInputRef}
               id="subject-input"
               type="text"
               className="form-input"
               placeholder="Ví dụ: Giải tích 1, Lập trình Web..."
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+              onChange={(e) => { setSubject(e.target.value); setSaveMessage(''); }}
               maxLength="50"
             />
           </div>
@@ -132,7 +145,7 @@ function ExamForm({ exam, onSave, onClose }) {
               id="category-select"
               className="form-input"
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => { setCategory(e.target.value); setSaveMessage(''); }}
               style={{
                 background: 'var(--bg-secondary)',
                 border: '1px solid var(--border-glass)',
@@ -148,16 +161,19 @@ function ExamForm({ exam, onSave, onClose }) {
 
           <div className="form-group">
             <label className="form-label">Ngày & Giờ thi</label>
-            <DatePicker value={datetime} onChange={setDatetime} />
+            <DatePicker value={datetime} onChange={value => { setDatetime(value); setSaveMessage(''); }} />
           </div>
 
           <div className="modal-footer">
             <button type="button" className="btn btn-secondary" onClick={onClose}>
               Hủy
             </button>
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-primary" value="save">
               Lưu lại
             </button>
+            {!exam?.id && <button type="submit" className="btn btn-secondary" value="keep-adding">
+              Lưu và thêm tiếp
+            </button>}
           </div>
         </form>
       </div>
