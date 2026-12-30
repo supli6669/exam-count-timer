@@ -10,11 +10,11 @@ import {
 } from '../utils/trading';
 import './TradingBalanceTracker.css';
 
-const emptyBalances = { usd: '', usc1: '', usc2: '' };
+const emptyBalances = { usc1: '', usc2: '', usc3: '' };
 const accountFields = [
-  { key: 'usd', label: 'Tài khoản USD', unit: 'USD', hint: 'Nhập số dư hiển thị trong tài khoản USD.' },
   { key: 'usc1', label: 'Tài khoản USC 1', unit: 'USC', hint: '100 USC = 1 USD.' },
   { key: 'usc2', label: 'Tài khoản USC 2', unit: 'USC', hint: '100 USC = 1 USD.' },
+  { key: 'usc3', label: 'Tài khoản USC 3', unit: 'USC', hint: '100 USC = 1 USD.' },
 ];
 
 const numberFormat = new Intl.NumberFormat('vi-VN', {
@@ -47,7 +47,7 @@ function formatDate(dateKey) {
 
 function getBalancesForDate(records, date) {
   const record = records.find(item => item.date === date);
-  return record ? { usd: String(record.usd), usc1: String(record.usc1), usc2: String(record.usc2) } : emptyBalances;
+  return record ? { usc1: String(record.usc1), usc2: String(record.usc2), usc3: String(record.usc3) } : emptyBalances;
 }
 
 function shiftDateKey(dateKey, days) {
@@ -168,7 +168,7 @@ export default function TradingBalanceTracker() {
     if (values.some(value => value === '')) return null;
     const parsed = values.map(Number);
     if (parsed.some(value => !Number.isFinite(value) || value < 0)) return null;
-    return toUsdTotal({ usd: parsed[0], usc1: parsed[1], usc2: parsed[2] });
+    return toUsdTotal({ usc1: parsed[0], usc2: parsed[1], usc3: parsed[2] });
   }, [balances]);
   const difference = currentTotal !== null && previousTotal !== null ? currentTotal - previousTotal : null;
   const percentDifference = difference === null || previousTotal === null
@@ -190,9 +190,9 @@ export default function TradingBalanceTracker() {
     event.preventDefault();
     const record = {
       date,
-      usd: Number(balances.usd),
       usc1: Number(balances.usc1),
       usc2: Number(balances.usc2),
+      usc3: Number(balances.usc3),
     };
     const nextRecords = normalizeTradingRecords([...records.filter(item => item.date !== date), record]);
     setRecords(nextRecords);
@@ -204,7 +204,7 @@ export default function TradingBalanceTracker() {
     <div className="trading-heading">
       <div>
         <h2 id="trading-title">Tổng tiền trading</h2>
-        <p className="simple-description">Nhập số dư của 1 tài khoản USD và 2 tài khoản USC. Mỗi 100 USC được quy đổi thành 1 USD.</p>
+        <p className="simple-description">Nhập số dư của cả 3 tài khoản USC. Mỗi 100 USC được quy đổi thành 1 USD.</p>
       </div>
       <label className="trading-date-field">
         Ngày ghi nhận
@@ -275,7 +275,7 @@ export default function TradingBalanceTracker() {
           {records.slice(0, 10).map(record => (
             <li key={record.date}>
               <span>{formatDate(record.date)}</span>
-              <span>USD: {formatAmount(record.usd)} · USC: {formatAmount(record.usc1)} + {formatAmount(record.usc2)}</span>
+              <span>USC: {formatAmount(record.usc1)} + {formatAmount(record.usc2)} + {formatAmount(record.usc3)}</span>
               <strong>{formatUsd(toUsdTotal(record))}</strong>
             </li>
           ))}
